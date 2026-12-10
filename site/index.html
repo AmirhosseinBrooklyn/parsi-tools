@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="پارسی‌تولز، ابزار رایگان و متن‌باز برای ویرایش فارسی، تبدیل تاریخ شمسی و میلادی، بررسی کد ملی و ابزارهای توسعه‌دهندگان. پردازش در مرورگر شما.">
+  <meta name="theme-color" content="#f6f7f1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="پارسی‌تولز | ParsiTools">
+  <meta property="og:description" content="ابزارهای متن فارسی، تاریخ و کارهای روزمره">
+  <title>پارسی‌تولز | ابزارهای فارسی، تاریخ و توسعه</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">رفتن به ابزار</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#text">
+        <img src="logo.svg" alt="" width="42" height="42">
+        <span><strong>پارسی‌تولز</strong><small lang="en" dir="ltr">ParsiTools</small></span>
+      </a>
+      <button class="theme" type="button" id="theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span id="theme-label">حالت تیره</span></button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><span aria-hidden="true"></span> آزاد، رایگان و فارسی</p>
+        <h1 id="title">ابزارهای دم‌دستی <em>برای کارهای روزمره</em></h1>
+        <p class="lede">از درست‌نویسی و تبدیل تاریخ تا بررسی داده و ساخت گذرواژه، همه در یکجا.</p>
+      </div>
+      <div class="privacy"><strong>حریم خصوصی</strong><span>ورودی‌ها در مرورگر شما پردازش می‌شوند.</span></div>
+    </section>
+    <div class="workbench">
+      <nav class="tool-nav" aria-label="ابزارهای پارسی‌تولز">
+        <span class="nav-title">جعبه‌ابزار</span>
+        <a href="#text"><span aria-hidden="true">Aa</span> ویرایش متن</a>
+        <a href="#dates"><span aria-hidden="true">▦</span> تاریخ و تقویم</a>
+        <a href="#validate"><span aria-hidden="true">✓</span> اعتبارسنجی</a>
+        <a href="#json"><span aria-hidden="true">{ }</span> قالب‌بندی JSON</a>
+        <a href="#url"><span aria-hidden="true">↗</span> کدگذاری URL</a>
+        <a href="#compare"><span aria-hidden="true">±</span> مقایسهٔ متن</a>
+        <a href="#password"><span aria-hidden="true">✦</span> ساخت گذرواژه</a>
+      </nav>
+      <section id="workspace" class="workspace" tabindex="-1" aria-labelledby="panel-title">
+        <header class="panel-header">
+          <h2 id="panel-title">ویرایش متن فارسی</h2>
+          <p id="panel-description">متن را یکدست کنید و آمار آن را ببینید.</p>
+        </header>
+        <div id="tool"></div>
+        <p id="status" role="status" aria-atomic="true"></p>
+        <noscript><p>برای اجرای ابزارها، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+      </section>
+    </div>
+  </main>
+  <footer class="footer"><div><span>پارسی‌تولز · مجوز MIT</span><a href="https://github.com/AmirhosseinBrooklyn/parsi-tools">کد منبع در GitHub ↗</a></div></footer>
+</body>
+</html>
