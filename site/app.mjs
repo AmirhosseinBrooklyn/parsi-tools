@@ -142,7 +142,7 @@ function renderMonth(year, month) {
 function showDates() {
   tool.innerHTML = '<form class="stack" id="date-form">' +
     pair(select('تقویم مبدأ', 'source', '<option value="fa">شمسی به میلادی</option><option value="en">میلادی به شمسی</option>'),
-      field('تاریخ ورودی', '<input id="input" type="text" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="۱۴۰۳/۰۱/۰۱">')) +
+      field('تاریخ ورودی', '<input id="input" type="text" dir="ltr" autocomplete="off" placeholder="۱۴۰۳/۰۱/۰۱">')) +
     actions(primary('تبدیل تاریخ', 'submit') + button('امروز در تهران', 'today') + copyButton()) +
     field('نتیجهٔ تبدیل', '<textarea id="output" dir="auto" rows="3" readonly></textarea>') +
     '</form><div class="stack"><div id="month"></div>' +
