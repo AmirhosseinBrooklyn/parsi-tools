@@ -4,6 +4,14 @@
 
 پارسی‌تولز مجموعه‌ای رایگان و متن‌باز برای ویرایش فارسی، تبدیل تاریخ و کارهای روزمره است. ورودی‌ها در مرورگر پردازش می‌شوند و فقط تنظیمات ظاهر و تورفتگی JSON روی دستگاه ذخیره می‌شوند.
 
+[اجرای آنلاین](https://amirhosseinbrooklyn.github.io/parsi-tools/) · [گفت‌وگوها](https://github.com/AmirhosseinBrooklyn/parsi-tools/discussions) · [نقشهٔ راه](ROADMAP.md) · [راهنمای مشارکت](CONTRIBUTING.md)
+
+## پیش‌نمایش
+
+![ویرایش متن فارسی در نمای دسکتاپ](docs/desktop.png)
+
+[تقویم شمسی در نمای موبایل و پوستهٔ تیره](docs/mobile.png)
+
 ## ابزارها
 
 | ابزار | کاربرد |
@@ -42,4 +50,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 ## English introduction
 
-ParsiTools is a free, open-source, Persian-first web toolbox for text cleanup, Jalali dates, Iranian input validation, JSON and URL handling, line diffs, and password generation. The app is static, responsive, and processes inputs locally in the browser. The site lives in `site/` and is distributed under the [MIT license](LICENSE).
+ParsiTools is a free, open-source, Persian-first web toolbox for text cleanup, Jalali dates, Iranian input validation, JSON and URL handling, line diffs, and password generation. The app is static, responsive, and processes inputs locally in the browser. [Open ParsiTools](https://amirhosseinbrooklyn.github.io/parsi-tools/). The site lives in `site/` and is distributed under the [MIT license](LICENSE).
