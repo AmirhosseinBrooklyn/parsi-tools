@@ -1,0 +1,22 @@
+name: گزارش خطا
+description: برای مشکلی که بتوان دوباره دید و بررسی کرد.
+title: "[خطا]: "
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازتولید
+      description: نام ابزار و مراحل را با ورودی ساختگی بنویسید.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: نتیجهٔ فعلی و نتیجهٔ مورد انتظار
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: نام و نسخهٔ مرورگر

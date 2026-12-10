@@ -79,7 +79,15 @@ function editors({inputLabel = 'متن ورودی', outputLabel = 'نتیجه', 
 }
 
 function bindCopy() {
-  $('#copy').onclick = () => copy($('#output').value, $('#output'));
+  $('#copy').onclick = () => {
+    const field = $('#output');
+    const plainValue = field.hasAttribute('data-bidi-result') ? field.value.replace(/[\u2066\u2069]/g, '') : field.value;
+    copy(plainValue, field);
+  };
+}
+
+function ltrRun(value) {
+  return '\u2066' + value + '\u2069';
 }
 
 function showText() {
@@ -144,14 +152,14 @@ function showDates() {
     pair(select('تقویم مبدأ', 'source', '<option value="fa">شمسی به میلادی</option><option value="en">میلادی به شمسی</option>'),
       field('تاریخ ورودی', '<input id="input" type="text" dir="ltr" autocomplete="off" placeholder="۱۴۰۳/۰۱/۰۱">')) +
     actions(primary('تبدیل تاریخ', 'submit') + button('امروز در تهران', 'today') + copyButton()) +
-    field('نتیجهٔ تبدیل', '<textarea id="output" dir="auto" rows="3" readonly></textarea>') +
+    field('نتیجهٔ تبدیل', '<textarea id="output" dir="rtl" data-bidi-result rows="3" readonly></textarea>') +
     '</form><div class="stack"><div id="month"></div>' +
     actions(button('ماه قبل', 'previous') + button('ماه بعد', 'next')) +
     '<p class="help">تقویم بر پایهٔ داده‌های مرورگر و در بازهٔ ۱۲۰۰ تا ۱۶۰۰ شمسی است.</p></div>';
   let displayed;
   function show(result) {
     $('#output').value = 'شمسی: ' + dateString(result.jalali, 'fa') + '\nمیلادی: ' +
-      dateString(result.gregorian, 'en', '-') + '\nروز هفته: ' + weekdays[result.weekday];
+      ltrRun(dateString(result.gregorian, 'en', '-')) + '\nروز هفته: ' + weekdays[result.weekday];
     displayed = result.jalali.slice(0, 2);
     renderMonth(...displayed);
     announce('تاریخ تبدیل شد.');
@@ -201,7 +209,7 @@ function showValidation() {
     pair(select('نوع اعتبارسنجی', 'kind', '<option value="mobile">شمارهٔ همراه ایران</option><option value="id">کد ملی ایران</option>'),
       field('مقدار ورودی', '<input id="input" dir="ltr" inputmode="tel" type="text" maxlength="40" autocomplete="off">')) +
     actions(primary('بررسی', 'submit') + copyButton()) +
-    field('نتیجهٔ بررسی', '<textarea id="output" rows="3" readonly></textarea>') +
+    field('نتیجهٔ بررسی', '<textarea id="output" dir="rtl" data-bidi-result rows="3" readonly></textarea>') +
     '<p class="help">فقط قالب شمارهٔ همراه یا رقم کنترلی کد ملی بررسی می‌شود. از این نتیجه برای احراز هویت استفاده نکنید.</p></form>';
   const input = $('#input');
   const output = $('#output');
@@ -227,7 +235,7 @@ function showValidation() {
     const phone = kind.value === 'mobile';
     const result = phone ? mobile(input.value) : nationalId(input.value);
     output.value = !result ? 'نامعتبر' : phone ?
-      'قالب معتبر\nداخلی: ' + result.local + '\nبین‌المللی: ' + result.international : 'رقم کنترلی کد ملی معتبر است.';
+      'قالب معتبر\nداخلی: ' + ltrRun(result.local) + '\nبین‌المللی: ' + ltrRun(result.international) : 'رقم کنترلی کد ملی معتبر است.';
     announce(result ? 'ورودی معتبر است.' : 'ورودی نامعتبر است.', !result);
   };
   bindCopy();
