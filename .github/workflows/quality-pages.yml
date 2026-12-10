@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * *'
 
 permissions:
   contents: read
@@ -15,6 +17,8 @@ concurrency:
 
 jobs:
   test:
+    outputs:
+      deploy: ${{ steps.font.outputs.changed }}
     name: Node tests
     runs-on: ubuntu-latest
     steps:
@@ -32,15 +36,30 @@ jobs:
           for file in site/*.mjs; do node --check "$file" || exit; done
       - name: Run unit tests
         run: node --test
-      - name: Upload the tested Pages files
+      - name: Mirror the latest stable Dastkhat release
+        id: font
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python3 scripts/sync-dastkhat.py
+          printf '%s\n' "$GITHUB_SHA" > site/build-commit.txt
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
+            curl --fail --silent --max-time 10 https://amirhosseinbrooklyn.github.io/parsi-tools/fonts/dastkhat.json -o "$RUNNER_TEMP/deployed-dastkhat.json" &&
+            cmp -s site/fonts/dastkhat.json "$RUNNER_TEMP/deployed-dastkhat.json" &&
+            curl --fail --silent --max-time 10 https://amirhosseinbrooklyn.github.io/parsi-tools/build-commit.txt -o "$RUNNER_TEMP/deployed-commit.txt" &&
+            cmp -s site/build-commit.txt "$RUNNER_TEMP/deployed-commit.txt"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload the tested Pages files
+        if: steps.font.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
   deploy:
     name: Publish GitHub Pages
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
+    if: needs.test.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {digits, normalize, clean, halfSpace, format, count} from '../site/text.mjs';
-import {convertDate, dateString, monthInfo, parseDate, today} from '../site/calendar.mjs';
+import {addDays, convertDate, dateString, daysBetween, monthInfo, parseDate, today} from '../site/calendar.mjs';
+import {money} from '../site/money.mjs';
 import {mobile, nationalId, formatJson, urlCodec, compareLines, password, passwordSets} from '../site/utilities.mjs';
 
 test('digits accept Latin, Persian and Arabic-Indic forms and preserve punctuation', () => {
@@ -136,4 +137,40 @@ test('random rejection sampling discards biased random words', () => {
   const result = password(8, ['lower'], source);
   assert.equal(result, 'aaaaaaaa');
   assert.equal(calls, 9);
+});
+
+test('date differences are signed and count leap day across calendar boundaries', () => {
+  assert.equal(daysBetween('۱۴۰۳/۱۲/۲۹', '۱۴۰۴/۰۱/۰۱', 'fa'), 2);
+  assert.equal(daysBetween('1404/01/01', '1403/12/29', 'fa'), -2);
+  assert.equal(daysBetween('2024/03/20', '2024/03/20', 'en'), 0);
+  assert.equal(daysBetween('2024/02/28', '2024/03/01', 'en'), 2);
+});
+
+test('date shifting accepts negative offsets and verifies the supported range', () => {
+  assert.deepEqual(addDays('۱۴۰۴/۰۱/۰۱', -1, 'fa').jalali, [1403, 12, 30]);
+  assert.deepEqual(addDays('2024-02-28', 2, 'en').gregorian, [2024, 3, 1]);
+  assert.throws(() => addDays('1200/01/01', -1, 'fa'));
+  assert.throws(() => addDays('1403/01/01', 1.5, 'fa'));
+  assert.throws(() => daysBetween('1403/01/01', '1402/12/30', 'fa'));
+});
+
+test('money converts Persian grouped amounts including fractional tomans exactly', () => {
+  assert.deepEqual(money('۱٬۲۳۴٫۵', 'toman'), {
+    rials: '۱۲٬۳۴۵',
+    tomans: '۱٬۲۳۴٫۵',
+    rialWords: 'دوازده هزار و سیصد و چهل و پنج ریال',
+    tomanWords: 'هزار و دویست و سی و چهار تومان و پنج ریال',
+  });
+  assert.equal(money('٩', 'rial').tomans, '۰٫۹');
+  assert.equal(money('000', 'rial').tomanWords, 'صفر تومان');
+  assert.equal(money('12 345', 'rial').rials, '۱۲٬۳۴۵');
+  assert.equal(money('999999999999999999', 'toman').rials, '۹٬۹۹۹٬۹۹۹٬۹۹۹٬۹۹۹٬۹۹۹٬۹۹۰');
+});
+
+test('money rejects ambiguous groups, fractions of a rial and oversized inputs', () => {
+  for (const value of ['1,23', '1,234 567', '2.2', '-20', '1e6', '1234567890123456789', '']) {
+    assert.throws(() => money(value, 'rial'));
+  }
+  assert.throws(() => money('12.25', 'toman'));
+  assert.throws(() => money('12', 'usd'));
 });
