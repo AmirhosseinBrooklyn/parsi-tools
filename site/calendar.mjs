@@ -50,7 +50,7 @@ function checkPersianYear(year) {
   if (!Number.isInteger(year) || year < 1200 || year > 1600) throw new Error('سال شمسی باید بین ۱۲۰۰ و ۱۶۰۰ باشد.');
 }
 
-export function convertDate(value, source) {
+function toDay(value, source) {
   const parts = parseDate(value);
   let day;
   if (source === 'fa') {
@@ -59,11 +59,31 @@ export function convertDate(value, source) {
   } else {
     day = gregorianDay(parts);
   }
+  checkPersianYear(persianParts(day)[0]);
+  return day;
+}
+
+function fromDay(day) {
   const jalali = persianParts(day);
   checkPersianYear(jalali[0]);
   const date = new Date(day * dayMs);
   const gregorian = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
   return {jalali, gregorian, weekday: (date.getUTCDay() + 1) % 7};
+}
+
+export function convertDate(value, source) {
+  return fromDay(toDay(value, source));
+}
+
+export function daysBetween(start, end, source) {
+  return toDay(end, source) - toDay(start, source);
+}
+
+export function addDays(value, offset, source) {
+  if (!Number.isSafeInteger(offset) || Math.abs(offset) > 150_000) {
+    throw new Error('تعداد روز باید عدد صحیحی در محدودهٔ تقویم باشد.');
+  }
+  return fromDay(toDay(value, source) + offset);
 }
 
 export function today(tehran = true, date = new Date()) {

@@ -2,7 +2,7 @@
 
 <div dir="rtl">
 
-پارسی‌تولز مجموعه‌ای رایگان و متن‌باز برای ویرایش فارسی، تبدیل تاریخ و کارهای روزمره است. ورودی‌ها در مرورگر پردازش می‌شوند و فقط تنظیمات ظاهر و تورفتگی JSON روی دستگاه ذخیره می‌شوند.
+پارسی‌تولز مجموعه‌ای رایگان و متن‌باز برای ویرایش فارسی، تبدیل تاریخ و کارهای روزمره است. ورودی‌ها در مرورگر پردازش می‌شوند و فقط تنظیمات ظاهر و تورفتگی JSON روی دستگاه ذخیره می‌شوند. از دکمهٔ «جست‌وجوی ابزار» یا کلید میان‌بر ⌘/Ctrl + K برای رسیدن به ابزارها استفاده کنید.
 
 [اجرای آنلاین](https://amirhosseinbrooklyn.github.io/parsi-tools/) · [گفت‌وگوها](https://github.com/AmirhosseinBrooklyn/parsi-tools/discussions) · [نقشهٔ راه](ROADMAP.md) · [راهنمای مشارکت](CONTRIBUTING.md)
 
@@ -10,15 +10,17 @@
 
 ![ویرایش متن فارسی در نمای دسکتاپ](docs/desktop.png)
 
-[تقویم شمسی در نمای موبایل و پوستهٔ تیره](docs/mobile.png)
+[تبدیل مبلغ در نمای موبایل و پوستهٔ تیره](docs/mobile.png)
 
 ## ابزارها
 
 | ابزار | کاربرد |
 | --- | --- |
-| ویرایش متن | تبدیل ارقام فارسی، عربی و انگلیسی، یکسان‌سازی «ی/ک»، اصلاح نیم‌فاصله، پاک‌سازی و نشانه‌گذاری |
+| ویرایش متن | تبدیل ارقام فارسی، عربی و انگلیسی، یکسان‌سازی «ی/ک»، اصلاح نیم‌فاصله، پاک‌سازی، نشانه‌گذاری و ورود و خروج TXT |
 | آمار متن | شمارش واژه، نویسهٔ دیداری، نویسهٔ بدون فاصله و خط |
 | تاریخ و تقویم | تبدیل دوطرفهٔ تاریخ، نمایش امروز در تهران، روز هفته، ماه و سال کبیسه |
+| فاصلهٔ تاریخ‌ها | اختلاف دو تاریخ یا محاسبهٔ تاریخ با افزودن و کم‌کردن روز |
+| ریال و تومان | تبدیل دقیق دوطرفه، نمایش رقم و حروف فارسی حتی برای مبالغ بزرگ |
 | اعتبارسنجی ایران | بررسی قالب شمارهٔ همراه و رقم کنترل کد ملی |
 | JSON و URL | اعتبارسنجی و قالب‌بندی JSON با حفظ دقت اعداد، کدگذاری و رمزگشایی جزء نشانی |
 | مقایسهٔ متن | نمایش خط‌های حذف‌شده و افزوده، همراه با امکان کپی گزارش |
@@ -31,6 +33,10 @@
 - بررسی شمارهٔ همراه و کد ملی فقط قالب یا رقم کنترلی را می‌سنجد. از آن برای تأیید مالکیت یا هویت استفاده نکنید.
 - کدگذاری URL روی یک جزء از نشانی انجام می‌شود. در حالت دادهٔ فرم، فاصله با `+` نمایش داده می‌شود.
 - مقایسهٔ متن تا ۱۵۰۰ خط در هر ورودی را می‌پذیرد. گذرواژه فقط در تب جاری نمایش داده می‌شود.
+
+## فونت و مجوز
+
+رابط از [دستخطِ دستیار](https://github.com/dastyar-io/dastkhat-font) استفاده می‌کند. فایل متغیر WOFF2 از خود سایت بارگیری می‌شود. GitHub Actions هنگام انتشار و روزانه آخرین نسخهٔ پایدار را از مخزن رسمی دریافت می‌کند و اگر نسخه عوض شده باشد سایت را به‌روز می‌کند. یک نسخهٔ همراه برای اجرای محلی در مخزن موجود است. مجوز [OFL 1.1](site/fonts/OFL.txt) و [یادداشت‌های انتساب](site/fonts/THIRD-PARTY-NOTICES.txt) کنار فونت‌اند.
 
 ## اجرای محلی
 
@@ -50,4 +56,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 ## English introduction
 
-ParsiTools is a free, open-source, Persian-first web toolbox for text cleanup, Jalali dates, Iranian input validation, JSON and URL handling, line diffs, and password generation. The app is static, responsive, and processes inputs locally in the browser. [Open ParsiTools](https://amirhosseinbrooklyn.github.io/parsi-tools/). The site lives in `site/` and is distributed under the [MIT license](LICENSE).
+ParsiTools is a free, open-source, Persian-first web toolbox for text cleanup, Jalali dates, Iranian input validation, JSON and URL handling, line diffs, and password generation. The app is static, responsive, and processes inputs locally in the browser. [Open ParsiTools](https://amirhosseinbrooklyn.github.io/parsi-tools/). The UI uses the self-hosted [Dastkhat](https://github.com/dastyar-io/dastkhat-font) font. The site lives in `site/` and is distributed under the [MIT license](LICENSE).

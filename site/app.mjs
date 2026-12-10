@@ -1,5 +1,6 @@
 import {digits, normalize, clean, halfSpace, format, count} from './text.mjs';
-import {convertDate, dateString, monthInfo, months, today} from './calendar.mjs';
+import {addDays, convertDate, dateString, daysBetween, monthInfo, months, today} from './calendar.mjs';
+import {money} from './money.mjs';
 import {mobile, nationalId, formatJson, urlCodec, compareLines, password} from './utilities.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -9,6 +10,9 @@ const status = $('#status');
 const workspace = $('#workspace');
 const links = [...document.querySelectorAll('.tool-nav a')];
 const scheme = matchMedia('(prefers-color-scheme: dark)');
+$('#today-label').textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+  timeZone: 'Asia/Tehran', weekday: 'long', month: 'long', day: 'numeric',
+}).format();
 
 function getPreference(key) {
   try {
@@ -94,7 +98,11 @@ function showText() {
   tool.innerHTML = editors({input: 'placeholder="متن فارسی را اینجا وارد کنید…"'}) +
     actions(primary('ویرایش خودکار', 'button', 'format') + button('یکسان‌سازی حروف', 'normalize') +
       button('اصلاح نیم‌فاصله', 'half') + button('پاک‌سازی', 'clean') + button('ارقام فارسی', 'fa') +
-      button('ارقام انگلیسی', 'en') + copyButton() + button('متن نمونه', 'sample') + button('پاک کردن', 'clear')) +
+      button('ارقام انگلیسی', 'en')) +
+    '<div class="actions text-actions">' + copyButton() + button('ویرایش دوبارهٔ نتیجه', 'reuse') +
+      button('دریافت TXT', 'save-text') + button('باز کردن TXT', 'open-text') +
+      button('متن نمونه', 'sample') + button('پاک کردن', 'clear') + '</div>' +
+    '<input type="file" id="text-file" accept=".txt,text/plain" hidden>' +
     '<p class="help">اصلاح نیم‌فاصله بر پایهٔ قواعد محدود است. نتیجه را پیش از استفاده مرور کنید.</p>' +
     '<dl class="stats"><div><dt>واژه</dt><dd id="words">۰</dd></div><div><dt>نویسه</dt><dd id="characters">۰</dd></div><div><dt>بدون فاصله</dt><dd id="nonSpace">۰</dd></div><div><dt>خط</dt><dd id="lines">۰</dd></div></dl>';
   const input = $('#input');
@@ -102,15 +110,22 @@ function showText() {
   function updateStats(value) {
     for (const [key, total] of Object.entries(count(value))) $('#' + key).textContent = digits(total, 'fa');
   }
+  function updateTextActions() {
+    $('#reuse').disabled = !output.value;
+    $('#save-text').disabled = !output.value;
+  }
   input.oninput = () => {
     output.value = '';
+    updateTextActions();
     updateStats(input.value);
     announce();
   };
+  updateTextActions();
   const handlers = {format, normalize, half: halfSpace, clean, fa: value => digits(value, 'fa'), en: value => digits(value)};
   for (const [id, handler] of Object.entries(handlers)) {
     $('#' + id).onclick = () => {
       output.value = handler(input.value);
+      updateTextActions();
       updateStats(output.value);
       announce(output.value ? 'نتیجه آماده است.' : 'متن ورودی یا نتیجه خالی است.');
     };
@@ -125,10 +140,53 @@ function showText() {
     input.oninput();
     input.focus();
   };
+  $('#reuse').onclick = () => {
+    input.value = output.value;
+    input.oninput();
+    input.focus();
+    announce('نتیجه به متن ورودی منتقل شد.');
+  };
+  $('#save-text').onclick = () => {
+    const blob = new Blob([output.value], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'parsi-tools.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const chooser = $('#text-file');
+  let loadId = 0;
+  $('#open-text').onclick = () => chooser.click();
+  chooser.onchange = async () => {
+    const file = chooser.files[0];
+    const request = ++loadId;
+    chooser.value = '';
+    if (!file) return;
+    if (file.size > 256 * 1024) {
+      announce('حجم فایل باید حداکثر ۲۵۶ کیلوبایت باشد.', true);
+      return;
+    }
+    try {
+      const decoded = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
+      if (!input.isConnected || request !== loadId) return;
+      input.value = decoded;
+      input.oninput();
+      input.focus();
+      announce('فایل متنی باز شد.');
+    } catch {
+      if (input.isConnected && request === loadId) announce('فایل متنی UTF-8 قابل خواندن نیست.', true);
+    }
+  };
   bindCopy();
 }
 
 const weekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
+function dateResult(result) {
+  return 'شمسی: ' + dateString(result.jalali, 'fa') + '\nمیلادی: ' +
+    ltrRun(dateString(result.gregorian, 'en', '-')) + '\nروز هفته: ' + weekdays[result.weekday];
+}
 
 function renderMonth(year, month) {
   const info = monthInfo(year, month);
@@ -158,8 +216,7 @@ function showDates() {
     '<p class="help">تقویم بر پایهٔ داده‌های مرورگر و در بازهٔ ۱۲۰۰ تا ۱۶۰۰ شمسی است.</p></div>';
   let displayed;
   function show(result) {
-    $('#output').value = 'شمسی: ' + dateString(result.jalali, 'fa') + '\nمیلادی: ' +
-      ltrRun(dateString(result.gregorian, 'en', '-')) + '\nروز هفته: ' + weekdays[result.weekday];
+    $('#output').value = dateResult(result);
     displayed = result.jalali.slice(0, 2);
     renderMonth(...displayed);
     announce('تاریخ تبدیل شد.');
@@ -204,6 +261,107 @@ function showDates() {
   announce();
 }
 
+function showDuration() {
+  const sources = '<option value="fa">شمسی</option><option value="en">میلادی</option>';
+  const modes = '<option value="difference">فاصلهٔ دو تاریخ</option><option value="shift">افزودن یا کم‌کردن روز</option>';
+  tool.innerHTML = '<form class="stack" id="duration-form">' +
+    pair(select('روش محاسبه', 'duration-mode', modes), select('تقویم ورودی', 'source', sources)) +
+    pair(field('تاریخ شروع', '<input id="start" dir="ltr" type="text" autocomplete="off">'),
+      field('<span id="end-label">تاریخ پایان</span>', '<input id="end" dir="ltr" type="text" autocomplete="off">')) +
+    '<p class="help" id="duration-hint"></p>' +
+    actions(primary('محاسبه', 'submit') + copyButton()) +
+    field('نتیجهٔ محاسبه', '<textarea id="output" dir="rtl" data-bidi-result readonly rows="3"></textarea>') + '</form>';
+  const mode = $('#duration-mode');
+  const source = $('#source');
+  const start = $('#start');
+  const end = $('#end');
+  const output = $('#output');
+  function resetResult() {
+    output.value = '';
+    announce();
+  }
+  function update() {
+    const shift = mode.value === 'shift';
+    start.placeholder = source.value === 'fa' ? '۱۴۰۳/۰۱/۰۱' : '2024/03/20';
+    end.placeholder = shift ? 'مثلاً -7 یا 30' : start.placeholder;
+    $('#end-label').textContent = shift ? 'تعداد روز' : 'تاریخ پایان';
+    $('#duration-hint').textContent = shift ? 'برای کم‌کردن روزها عدد منفی وارد کنید.' :
+      'اختلاف بر حسب روز تقویمی است. تاریخ یکسان، فاصلهٔ صفر روز دارد.';
+    resetResult();
+  }
+  mode.onchange = () => {
+    end.value = '';
+    update();
+  };
+  source.onchange = () => {
+    start.value = '';
+    if (mode.value === 'difference') end.value = '';
+    update();
+  };
+  $('#duration-form').oninput = resetResult;
+  $('#duration-form').onsubmit = event => {
+    event.preventDefault();
+    try {
+      if (mode.value === 'shift') {
+        const offset = digits(end.value).trim().replace(/^−/, '-');
+        if (!/^[+-]?\d+$/.test(offset)) throw new Error('تعداد روز باید عدد صحیح باشد.');
+        output.value = dateResult(addDays(start.value, Number(offset), source.value));
+      } else {
+        const difference = daysBetween(start.value, end.value, source.value);
+        const days = Math.abs(difference);
+        output.value = 'فاصله: ' + digits(days, 'fa') + ' روز (' + digits(Math.floor(days / 7), 'fa') +
+          ' هفته و ' + digits(days % 7, 'fa') + ' روز)' +
+          (difference < 0 ? '\nتاریخ پایان پیش از تاریخ شروع است.' : '');
+      }
+      announce('محاسبه انجام شد.');
+    } catch (error) {
+      output.value = '';
+      announce(error.message, true);
+    }
+  };
+  bindCopy();
+  update();
+}
+
+function showMoney() {
+  const units = '<option value="rial">ریال</option><option value="toman">تومان</option>';
+  tool.innerHTML = '<form class="stack" id="money-form" autocomplete="off">' +
+    pair(field('مبلغ ورودی', '<input id="amount" type="text" inputmode="decimal" dir="ltr" placeholder="۱۲٬۳۴۵" maxlength="32">'),
+      select('واحد ورودی', 'money-unit', units)) +
+    actions(primary('تبدیل مبلغ', 'submit') + copyButton()) +
+    '<dl class="readout" id="money-readout" hidden><div><dt>تومان</dt><dd id="tomans"></dd></div>' +
+    '<div><dt>ریال</dt><dd id="rials"></dd></div></dl>' +
+    field('مبلغ به حروف', '<textarea id="output" dir="rtl" rows="3" readonly></textarea>') +
+    '<p class="help">هر تومان برابر با ۱۰ ریال است. خروجی به هر دو واحد نمایش داده می‌شود.</p></form>';
+  const form = $('#money-form');
+  const readout = $('#money-readout');
+  const output = $('#output');
+  let copyText = '';
+  function clearResult() {
+    readout.hidden = true;
+    output.value = '';
+    copyText = '';
+    announce();
+  }
+  form.oninput = clearResult;
+  form.onsubmit = event => {
+    event.preventDefault();
+    clearResult();
+    try {
+      const result = money($('#amount').value, $('#money-unit').value);
+      $('#tomans').textContent = result.tomans;
+      $('#rials').textContent = result.rials;
+      output.value = result.tomanWords + '\n' + result.rialWords;
+      copyText = result.tomans + ' تومان\n' + result.rials + ' ریال\n' + output.value;
+      readout.hidden = false;
+      announce('مبلغ تبدیل شد.');
+    } catch (error) {
+      announce(error.message, true);
+    }
+  };
+  $('#copy').onclick = () => copy(copyText);
+}
+
 function showValidation() {
   tool.innerHTML = '<form class="stack" id="validation" autocomplete="off">' +
     pair(select('نوع اعتبارسنجی', 'kind', '<option value="mobile">شمارهٔ همراه ایران</option><option value="id">کد ملی ایران</option>'),
@@ -246,8 +404,8 @@ function showCodec(kind) {
   const json = kind === 'json';
   tool.innerHTML = editors({
     inputLabel: json ? 'دادهٔ JSON' : 'متن یا بخش نشانی',
-    input: 'spellcheck="false" style="direction:ltr" placeholder="' + (json ? '{&quot;language&quot;:&quot;فارسی&quot;}' : 'q=سلام دنیا') + '"',
-    output: 'readonly spellcheck="false" style="direction:ltr"',
+    input: 'spellcheck="false" class="code-field" placeholder="' + (json ? '{&quot;language&quot;:&quot;فارسی&quot;}' : 'q=سلام دنیا') + '"',
+    output: 'readonly spellcheck="false" class="code-field"',
   }) + (json ?
     actions(primary('قالب‌بندی', 'button', 'pretty') + button('فشرده‌سازی', 'compact') +
       copyButton() + select('تورفتگی', 'indent', '<option value="2">۲ فاصله</option><option value="4">۴ فاصله</option>')) :
@@ -364,6 +522,8 @@ function showPassword() {
 const views = {
   text: ['ویرایش متن فارسی', 'حروف، ارقام، فاصله‌ها و نشانه‌ها را یکدست کنید و آمار متن را ببینید.', showText],
   dates: ['تاریخ و تقویم', 'تاریخ شمسی و میلادی را تبدیل کنید و روزهای ماه را ببینید.', showDates],
+  duration: ['فاصلهٔ تاریخ‌ها', 'تعداد روزهای بین دو تاریخ را بشمارید یا تاریخ چند روز قبل و بعد را به دست آورید.', showDuration],
+  money: ['تبدیل ریال و تومان', 'مبلغ را به هر دو واحد و به حروف فارسی ببینید.', showMoney],
   validate: ['اعتبارسنجی', 'قالب شمارهٔ همراه و رقم کنترل کد ملی را بررسی کنید.', showValidation],
   json: ['قالب‌بندی JSON', 'ساختار داده را بررسی، خوانا یا فشرده کنید.', () => showCodec('json')],
   url: ['کدگذاری URL', 'نویسه‌های یک بخش نشانی را کدگذاری یا رمزگشایی کنید.', () => showCodec('url')],
@@ -390,3 +550,80 @@ function render(focus = false) {
 window.addEventListener('hashchange', () => render(true));
 if (location.hash === '#workspace') history.replaceState(null, '', '#text');
 render();
+
+const finder = $('#finder');
+const query = $('#tool-query');
+const keywords = {
+  text: 'ویرایش نیم فاصله شمارش رقم اعداد نویسه پاکسازی txt text editor digits',
+  compare: 'اختلاف تفاوت خط مقایسه diff compare',
+  dates: 'شمسی میلادی جلالی امروز کبیسه calendar jalali gregorian',
+  duration: 'فاصله اختلاف تفاضل مدت روز هفته محاسبه date duration days',
+  money: 'ریال تومان مبلغ پول حروف قیمت rial toman money currency',
+  validate: 'کد ملی شناسه تلفن موبایل همراه اعتبار validation national id mobile',
+  json: 'جیسون جی سان قالب فرمت فشرده کد json formatter',
+  url: 'نشانی لینک درصد تبدیل آدرس url encode decode',
+  password: 'پسورد رمز امنیت گذرواژه password generator',
+};
+
+function searchTerms(value) {
+  return normalize(value.normalize('NFKC')).toLowerCase().replace(/\u200c/g, ' ').trim().split(/\s+/);
+}
+
+const finderItems = links.map(link => {
+  const key = link.hash.slice(1);
+  const [title, description] = views[key];
+  const item = document.createElement('li');
+  const result = document.createElement('a');
+  const details = document.createElement('small');
+  result.href = link.hash;
+  result.textContent = title;
+  details.textContent = description;
+  result.append(details);
+  item.append(result);
+  $('#finder-list').append(item);
+  result.onclick = () => {
+    finder.close();
+    if (location.hash === result.hash) workspace.focus();
+  };
+  return {item, result, terms: searchTerms(title + ' ' + keywords[key]).join(' ')};
+});
+
+function filterTools() {
+  const terms = searchTerms(query.value);
+  for (const entry of finderItems) entry.item.hidden = !terms.every(term => entry.terms.includes(term));
+  $('#finder-empty').hidden = finderItems.some(entry => !entry.item.hidden);
+}
+
+function showFinder() {
+  if (finder.open) return;
+  query.value = '';
+  filterTools();
+  finder.showModal();
+  query.focus();
+}
+
+$('#find-tool').onclick = showFinder;
+query.oninput = filterTools;
+$('#finder-shortcut').textContent = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
+finder.addEventListener('keydown', event => {
+  const visible = finderItems.filter(entry => !entry.item.hidden).map(entry => entry.result);
+  const position = visible.indexOf(document.activeElement);
+  if (!visible.length || (position < 0 && document.activeElement !== query)) return;
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    visible[(position + 1) % visible.length].focus();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (position === 0) query.focus();
+    else (visible.at(position === -1 ? -1 : position - 1)).focus();
+  } else if (event.key === 'Enter' && document.activeElement === query) {
+    event.preventDefault();
+    visible[0].click();
+  }
+});
+document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.code === 'KeyK') {
+    event.preventDefault();
+    showFinder();
+  }
+});

@@ -12,6 +12,7 @@
   <meta property="og:description" content="ابزارهای متن فارسی، تاریخ و کارهای روزمره">
   <title>پارسی‌تولز | ابزارهای فارسی، تاریخ و توسعه</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Dastkhat-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.mjs"></script>
 </head>
@@ -23,28 +24,43 @@
         <img src="logo.svg" alt="" width="42" height="42">
         <span><strong>پارسی‌تولز</strong><small lang="en" dir="ltr">ParsiTools</small></span>
       </a>
-      <button class="theme" type="button" id="theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span id="theme-label">حالت تیره</span></button>
+      <div class="top-actions">
+        <button class="secondary find-tool" type="button" id="find-tool" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> جست‌وجوی ابزار <kbd id="finder-shortcut" aria-hidden="true">Ctrl K</kbd></button>
+        <button class="theme" type="button" id="theme" aria-pressed="false"><span aria-hidden="true">◐</span> <span id="theme-label">حالت تیره</span></button>
+      </div>
     </div>
   </header>
   <main class="shell">
     <section class="intro" aria-labelledby="title">
       <div>
-        <p class="eyebrow"><span aria-hidden="true"></span> آزاد، رایگان و فارسی</p>
-        <h1 id="title">ابزارهای دم‌دستی <em>برای کارهای روزمره</em></h1>
-        <p class="lede">از درست‌نویسی و تبدیل تاریخ تا بررسی داده و ساخت گذرواژه، همه در یکجا.</p>
+        <h1 id="title">ابزارهای روزمره، <em>به فارسی</em></h1>
+        <p class="lede">متن را ویرایش کنید، تاریخ و مبلغ را تبدیل کنید و داده‌ها را در همین مرورگر بررسی کنید.</p>
       </div>
-      <div class="privacy"><strong>حریم خصوصی</strong><span>ورودی‌ها در مرورگر شما پردازش می‌شوند.</span></div>
+      <a class="today-card" href="#dates">
+        <div><span>امروز در تهران</span><strong id="today-label"></strong></div>
+        <span class="today-arrow" aria-hidden="true">↖</span>
+      </a>
     </section>
     <div class="workbench">
       <nav class="tool-nav" aria-label="ابزارهای پارسی‌تولز">
-        <span class="nav-title">جعبه‌ابزار</span>
-        <a href="#text"><span aria-hidden="true">Aa</span> ویرایش متن</a>
-        <a href="#dates"><span aria-hidden="true">▦</span> تاریخ و تقویم</a>
-        <a href="#validate"><span aria-hidden="true">✓</span> اعتبارسنجی</a>
-        <a href="#json"><span aria-hidden="true">{ }</span> قالب‌بندی JSON</a>
-        <a href="#url"><span aria-hidden="true">↗</span> کدگذاری URL</a>
-        <a href="#compare"><span aria-hidden="true">±</span> مقایسهٔ متن</a>
-        <a href="#password"><span aria-hidden="true">✦</span> ساخت گذرواژه</a>
+        <div class="nav-group">
+          <span class="nav-title">نوشتن</span>
+          <a href="#text"><span aria-hidden="true">آ</span> ویرایش متن</a>
+          <a href="#compare"><span aria-hidden="true">±</span> مقایسهٔ متن</a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-title">کارهای روزمره</span>
+          <a href="#dates"><span aria-hidden="true">▦</span> تاریخ و تقویم</a>
+          <a href="#duration"><span aria-hidden="true">↔</span> فاصلهٔ تاریخ‌ها</a>
+          <a href="#money"><span aria-hidden="true">﷼</span> ریال و تومان</a>
+          <a href="#validate"><span aria-hidden="true">✓</span> اعتبارسنجی</a>
+        </div>
+        <div class="nav-group">
+          <span class="nav-title">داده و امنیت</span>
+          <a href="#json"><span aria-hidden="true">{ }</span> قالب‌بندی JSON</a>
+          <a href="#url"><span aria-hidden="true">↗</span> کدگذاری URL</a>
+          <a href="#password"><span aria-hidden="true">✦</span> ساخت گذرواژه</a>
+        </div>
       </nav>
       <section id="workspace" class="workspace" tabindex="-1" aria-labelledby="panel-title">
         <header class="panel-header">
@@ -57,6 +73,16 @@
       </section>
     </div>
   </main>
-  <footer class="footer"><div><span>پارسی‌تولز · مجوز MIT</span><a href="https://github.com/AmirhosseinBrooklyn/parsi-tools">کد منبع در GitHub ↗</a></div></footer>
+  <dialog id="finder" aria-labelledby="finder-title">
+    <div class="finder-header">
+      <h2 id="finder-title">جست‌وجوی ابزار</h2>
+      <form method="dialog"><button class="secondary" type="submit">بستن</button></form>
+    </div>
+    <label class="sr-only" for="tool-query">نام یا کاربرد ابزار</label>
+    <input id="tool-query" type="search" placeholder="مثلاً شمارش، تومان یا JSON" autocomplete="off">
+    <ul class="finder-list" id="finder-list"></ul>
+    <p id="finder-empty" role="status" hidden>ابزاری با این عبارت پیدا نشد.</p>
+  </dialog>
+  <footer class="footer"><div><span>ورودی ابزارها در مرورگر پردازش می‌شوند.</span><a href="https://github.com/AmirhosseinBrooklyn/parsi-tools">کد منبع در GitHub ↗</a></div></footer>
 </body>
 </html>

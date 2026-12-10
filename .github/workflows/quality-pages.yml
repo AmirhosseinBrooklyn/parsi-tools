@@ -41,9 +41,12 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           python3 scripts/sync-dastkhat.py
+          printf '%s\n' "$GITHUB_SHA" > site/build-commit.txt
           if [[ "$GITHUB_EVENT_NAME" == schedule ]] &&
             curl --fail --silent --max-time 10 https://amirhosseinbrooklyn.github.io/parsi-tools/fonts/dastkhat.json -o "$RUNNER_TEMP/deployed-dastkhat.json" &&
-            cmp -s site/fonts/dastkhat.json "$RUNNER_TEMP/deployed-dastkhat.json"; then
+            cmp -s site/fonts/dastkhat.json "$RUNNER_TEMP/deployed-dastkhat.json" &&
+            curl --fail --silent --max-time 10 https://amirhosseinbrooklyn.github.io/parsi-tools/build-commit.txt -o "$RUNNER_TEMP/deployed-commit.txt" &&
+            cmp -s site/build-commit.txt "$RUNNER_TEMP/deployed-commit.txt"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
